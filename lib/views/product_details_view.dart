@@ -926,42 +926,58 @@ class _ProductDetailsViewState extends State<ProductDetailsView> {
 
                         // Social Sharing & Wishlist quick actions
                         Container(
+                          width: double.infinity,
                           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                           decoration: BoxDecoration(
                             color: Colors.white,
                             borderRadius: BorderRadius.circular(12),
                             border: Border.all(color: AppTheme.borderSubtle),
                           ),
-                          child: Row(
+                          child: Wrap(
+                            alignment: WrapAlignment.spaceBetween,
+                            crossAxisAlignment: WrapCrossAlignment.center,
+                            spacing: 8,
+                            runSpacing: 6,
                             children: [
-                              Text(
-                                widget.state.isBangla ? 'শেয়ার করুন:' : 'Share Product:',
-                                style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Colors.grey.shade700),
+                              Wrap(
+                                crossAxisAlignment: WrapCrossAlignment.center,
+                                spacing: 4,
+                                runSpacing: 4,
+                                children: [
+                                  Text(
+                                    widget.state.isBangla ? 'শেয়ার করুন:' : 'Share Product:',
+                                    style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Colors.grey.shade700),
+                                  ),
+                                  IconButton(
+                                    icon: const Icon(Icons.share, size: 18, color: AppTheme.rose600),
+                                    tooltip: 'Copy Product Link',
+                                    visualDensity: VisualDensity.compact,
+                                    constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
+                                    padding: EdgeInsets.zero,
+                                    onPressed: () {
+                                      Clipboard.setData(ClipboardData(text: 'https://ruposhi.com.bd/product/${p.id}'));
+                                      ScaffoldMessenger.of(context).showSnackBar(
+                                        const SnackBar(
+                                          content: Text('Product link copied to clipboard!'),
+                                          behavior: SnackBarBehavior.floating,
+                                          duration: Duration(seconds: 2),
+                                        ),
+                                      );
+                                    },
+                                  ),
+                                  IconButton(
+                                    icon: const Icon(Icons.facebook, size: 18, color: Color(0xFF1877F2)),
+                                    tooltip: 'Share on Facebook',
+                                    visualDensity: VisualDensity.compact,
+                                    constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
+                                    padding: EdgeInsets.zero,
+                                    onPressed: () {
+                                      final url = Uri.parse('https://www.facebook.com/sharer/sharer.php?u=https://ruposhi.com.bd/product/${p.id}');
+                                      launchUrl(url, mode: LaunchMode.externalApplication);
+                                    },
+                                  ),
+                                ],
                               ),
-                              const SizedBox(width: 10),
-                              IconButton(
-                                icon: const Icon(Icons.share, size: 18, color: AppTheme.rose600),
-                                tooltip: 'Copy Product Link',
-                                onPressed: () {
-                                  Clipboard.setData(ClipboardData(text: 'https://ruposhi.com.bd/product/${p.id}'));
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    const SnackBar(
-                                      content: Text('Product link copied to clipboard!'),
-                                      behavior: SnackBarBehavior.floating,
-                                      duration: Duration(seconds: 2),
-                                    ),
-                                  );
-                                },
-                              ),
-                              IconButton(
-                                icon: const Icon(Icons.facebook, size: 18, color: Color(0xFF1877F2)),
-                                tooltip: 'Share on Facebook',
-                                onPressed: () {
-                                  final url = Uri.parse('https://www.facebook.com/sharer/sharer.php?u=https://ruposhi.com.bd/product/${p.id}');
-                                  launchUrl(url, mode: LaunchMode.externalApplication);
-                                },
-                              ),
-                              const Spacer(),
                               Container(
                                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                                 decoration: BoxDecoration(
@@ -1065,8 +1081,11 @@ class _ProductDetailsViewState extends State<ProductDetailsView> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     const SizedBox(height: 48),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    Wrap(
+                      alignment: WrapAlignment.spaceBetween,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      spacing: 12,
+                      runSpacing: 8,
                       children: [
                         Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -1075,6 +1094,7 @@ class _ProductDetailsViewState extends State<ProductDetailsView> {
                               widget.state.isBangla ? 'সম্পর্কিত অন্যান্য প্রসাধনী' : 'You May Also Like',
                               style: Theme.of(context).textTheme.headlineMedium?.copyWith(
                                     fontWeight: FontWeight.bold,
+                                    fontSize: isMobile ? 20 : null,
                                   ),
                             ),
                             const SizedBox(height: 4),

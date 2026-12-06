@@ -3,7 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../core/app_theme.dart';
 import '../cubits/store_cubit.dart';
-import '../admin/admin_models.dart';
+import '../models/store_models.dart';
 
 class B2BWholesaleView extends StatefulWidget {
   final StoreState state;

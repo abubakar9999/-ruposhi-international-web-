@@ -69,9 +69,7 @@ class TopNavBar extends StatelessWidget implements PreferredSizeWidget {
                                 const Icon(Icons.local_shipping_outlined, size: 14, color: AppTheme.rose200),
                                 const SizedBox(width: 6),
                                 Text(
-                                  state.isBangla
-                                      ? 'সারাদেশে দ্রুত হোম ডেলিভারি (ক্যাশ অন ডেলিভারি)'
-                                      : 'Fast Nationwide Delivery (Cash on Delivery Available)',
+                                  state.isBangla ? 'সারাদেশে দ্রুত হোম ডেলিভারি (ক্যাশ অন ডেলিভারি)' : 'Fast Nationwide Delivery (Cash on Delivery Available)',
                                   style: TextStyle(
                                     color: Colors.white.withValues(alpha: 0.85),
                                     fontSize: 11.5,
@@ -96,24 +94,6 @@ class TopNavBar extends StatelessWidget implements PreferredSizeWidget {
                                   Text(
                                     state.isBangla ? 'অর্ডার ট্র্যাক' : 'Track Order',
                                     style: const TextStyle(color: AppTheme.gold300, fontSize: 11.5, fontWeight: FontWeight.w500),
-                                  ),
-                                ],
-                              ),
-                            ),
-                            const SizedBox(width: 10),
-                            Text('|', style: TextStyle(color: Colors.white.withValues(alpha: 0.3))),
-                            const SizedBox(width: 10),
-                          ],
-                          if (!isMobile) ...[
-                            InkWell(
-                              onTap: () => cubit.navigateTo(AppView.admin),
-                              child: Row(
-                                children: [
-                                  const Icon(Icons.admin_panel_settings_outlined, size: 13, color: AppTheme.rose200),
-                                  const SizedBox(width: 4),
-                                  Text(
-                                    state.isBangla ? 'অ্যাডমিন' : 'Admin',
-                                    style: const TextStyle(color: AppTheme.rose200, fontSize: 11.5, fontWeight: FontWeight.w500),
                                   ),
                                 ],
                               ),
@@ -196,9 +176,7 @@ class TopNavBar extends StatelessWidget implements PreferredSizeWidget {
                 constraints: const BoxConstraints(maxWidth: 1360),
                 child: Padding(
                   padding: EdgeInsets.symmetric(horizontal: isSmallMobile ? 12 : 24),
-                  child: isMobile
-                      ? _buildMobileHeader(context, cubit, state, isSmallMobile, isTinyMobile)
-                      : _buildDesktopHeader(context, cubit, state, screenWidth),
+                  child: isMobile ? _buildMobileHeader(context, cubit, state, isSmallMobile, isTinyMobile) : _buildDesktopHeader(context, cubit, state, screenWidth),
                 ),
               ),
             ),
@@ -230,9 +208,7 @@ class TopNavBar extends StatelessWidget implements PreferredSizeWidget {
         const Spacer(),
         if (!isTinyMobile)
           IconButton(
-            tooltip: state.isCustomerLoggedIn
-                ? 'Logged in (${state.customerPhone})'
-                : 'Customer Account',
+            tooltip: state.isCustomerLoggedIn ? 'Logged in (${state.customerPhone})' : 'Customer Account',
             padding: EdgeInsets.zero,
             constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
             icon: Icon(
@@ -297,13 +273,9 @@ class TopNavBar extends StatelessWidget implements PreferredSizeWidget {
                       icon: const Icon(Icons.search, color: AppTheme.rose600, size: 22),
                       onPressed: () => cubit.navigateTo(AppView.shop),
                     ),
-
                   const SizedBox(width: 8),
-
                   IconButton(
-                    tooltip: state.isCustomerLoggedIn
-                        ? 'Logged in (${state.customerPhone})'
-                        : 'Customer Account',
+                    tooltip: state.isCustomerLoggedIn ? 'Logged in (${state.customerPhone})' : 'Customer Account',
                     padding: EdgeInsets.zero,
                     constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
                     icon: Icon(
@@ -313,13 +285,9 @@ class TopNavBar extends StatelessWidget implements PreferredSizeWidget {
                     ),
                     onPressed: () => _showOtpAuthDialog(context, cubit, state),
                   ),
-
                   const SizedBox(width: 2),
-
                   _buildWishlistButton(cubit, state),
-
                   const SizedBox(width: 6),
-
                   _buildCartButton(state, false, false),
                 ],
               ),
@@ -679,9 +647,7 @@ class _B2BGoldPillLink extends StatelessWidget {
   Widget build(BuildContext context) {
     String label = isBangla ? 'বিটুবি পাইকারি' : 'B2B Wholesale';
     if (isDealerActive) {
-      final shortName = dealerName != null && dealerName!.isNotEmpty
-          ? (dealerName!.length > 14 ? '${dealerName!.substring(0, 12)}…' : dealerName!)
-          : 'Dealer';
+      final shortName = dealerName != null && dealerName!.isNotEmpty ? (dealerName!.length > 14 ? '${dealerName!.substring(0, 12)}…' : dealerName!) : 'Dealer';
       label = isBangla ? 'ডিলার: $shortName' : 'Dealer: $shortName';
     }
 
@@ -691,21 +657,15 @@ class _B2BGoldPillLink extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 7),
         decoration: BoxDecoration(
-          color: isDealerActive
-              ? const Color(0xFFECFDF5)
-              : (isActive ? const Color(0xFFFBF1D3) : AppTheme.gold100),
+          color: isDealerActive ? const Color(0xFFECFDF5) : (isActive ? const Color(0xFFFBF1D3) : AppTheme.gold100),
           borderRadius: BorderRadius.circular(20),
           border: Border.all(
-            color: isDealerActive
-                ? const Color(0xFF10B981)
-                : (isActive ? AppTheme.goldAccent : AppTheme.gold300),
+            color: isDealerActive ? const Color(0xFF10B981) : (isActive ? AppTheme.goldAccent : AppTheme.gold300),
             width: (isActive || isDealerActive) ? 1.6 : 1.2,
           ),
           boxShadow: [
             BoxShadow(
-              color: isDealerActive
-                  ? const Color(0xFF10B981).withValues(alpha: 0.2)
-                  : AppTheme.goldAccent.withValues(alpha: 0.18),
+              color: isDealerActive ? const Color(0xFF10B981).withValues(alpha: 0.2) : AppTheme.goldAccent.withValues(alpha: 0.18),
               blurRadius: 6,
               offset: const Offset(0, 2),
             ),

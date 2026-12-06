@@ -1,10 +1,11 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:equatable/equatable.dart';
 import '../models/product_model.dart';
-import '../admin/admin_models.dart';
+import '../models/store_models.dart';
 import '../services/supabase_service.dart';
 
-enum AppView { home, shop, productDetails, aboutUs, beautyBlog, b2bPortal, contact, checkout, admin }
+
+enum AppView { home, shop, productDetails, aboutUs, beautyBlog, b2bPortal, contact, checkout }
 
 class StoreState extends Equatable {
   final AppView currentView;
@@ -31,10 +32,8 @@ class StoreState extends Equatable {
   final String? trackOrderStatus;
 
   // ==========================================
-  // ADMIN PANEL STATE (PURE LIVE DATA)
+  // STORE & B2B SYNC STATE (LIVE DATA)
   // ==========================================
-  final bool isAdminLoggedIn;
-  final String? adminLoginError;
   final List<AdminOrder> orders;
   final List<CustomerRecord> customers;
   final List<B2BPartner> b2bPartners;
@@ -67,8 +66,6 @@ class StoreState extends Equatable {
     this.customerPhone = '',
     this.trackedOrderId,
     this.trackOrderStatus,
-    this.isAdminLoggedIn = false,
-    this.adminLoginError,
     this.orders = const [],
     this.customers = const [],
     this.b2bPartners = const [],
@@ -89,12 +86,7 @@ class StoreState extends Equatable {
           p.description.toLowerCase().contains(selectedSkinConcern.toLowerCase()) ||
           p.name.toLowerCase().contains(selectedSkinConcern.toLowerCase());
       final q = searchQuery.trim().toLowerCase();
-      final matchSearch = q.isEmpty ||
-          p.name.toLowerCase().contains(q) ||
-          p.nameBn.contains(q) ||
-          p.brand.toLowerCase().contains(q) ||
-          p.category.toLowerCase().contains(q) ||
-          p.originCountry.toLowerCase().contains(q);
+      final matchSearch = q.isEmpty || p.name.toLowerCase().contains(q) || p.nameBn.contains(q) || p.brand.toLowerCase().contains(q) || p.category.toLowerCase().contains(q) || p.originCountry.toLowerCase().contains(q);
       return matchCat && matchBrand && matchConcern && matchSearch;
     }).toList();
 
@@ -126,8 +118,7 @@ class StoreState extends Equatable {
 
   static const double freeDeliveryThreshold = 3500;
   bool get isFreeDeliveryEligible => subtotal >= freeDeliveryThreshold;
-  double get amountNeededForFreeDelivery =>
-      subtotal < freeDeliveryThreshold ? (freeDeliveryThreshold - subtotal) : 0;
+  double get amountNeededForFreeDelivery => subtotal < freeDeliveryThreshold ? (freeDeliveryThreshold - subtotal) : 0;
 
   double get deliveryFee {
     if (cart.isEmpty) return 0;
@@ -163,8 +154,6 @@ class StoreState extends Equatable {
     String? customerPhone,
     String? trackedOrderId,
     String? trackOrderStatus,
-    bool? isAdminLoggedIn,
-    String? adminLoginError,
     List<AdminOrder>? orders,
     List<CustomerRecord>? customers,
     List<B2BPartner>? b2bPartners,
@@ -197,8 +186,6 @@ class StoreState extends Equatable {
       customerPhone: customerPhone ?? this.customerPhone,
       trackedOrderId: trackedOrderId ?? this.trackedOrderId,
       trackOrderStatus: trackOrderStatus ?? this.trackOrderStatus,
-      isAdminLoggedIn: isAdminLoggedIn ?? this.isAdminLoggedIn,
-      adminLoginError: adminLoginError,
       orders: orders ?? this.orders,
       customers: customers ?? this.customers,
       b2bPartners: b2bPartners ?? this.b2bPartners,
@@ -234,8 +221,6 @@ class StoreState extends Equatable {
         customerPhone,
         trackedOrderId,
         trackOrderStatus,
-        isAdminLoggedIn,
-        adminLoginError,
         orders,
         customers,
         b2bPartners,
@@ -355,7 +340,6 @@ class StoreCubit extends Cubit<StoreState> {
       activeProduct: product ?? state.activeProduct,
       selectedCategory: category ?? state.selectedCategory,
       b2bError: null,
-      adminLoginError: null,
     ));
   }
 
@@ -501,14 +485,10 @@ class StoreCubit extends Cubit<StoreState> {
 
     for (final p in partners) {
       final pNumeric = p.phone.replaceAll(RegExp(r'[^0-9]'), '');
-      final bool phoneMatches = numericId.isNotEmpty &&
-          (pNumeric == numericId ||
-              (numericId.length >= 7 && pNumeric.endsWith(numericId)) ||
-              (pNumeric.length >= 7 && numericId.endsWith(pNumeric)));
+      final bool phoneMatches = numericId.isNotEmpty && (pNumeric == numericId || (numericId.length >= 7 && pNumeric.endsWith(numericId)) || (pNumeric.length >= 7 && numericId.endsWith(pNumeric)));
 
       final bool idMatches = p.id.toLowerCase() == cleanId.toLowerCase();
-      final bool licenseMatches = p.tradeLicense.isNotEmpty &&
-          p.tradeLicense.toLowerCase().contains(cleanId.toLowerCase());
+      final bool licenseMatches = p.tradeLicense.isNotEmpty && p.tradeLicense.toLowerCase().contains(cleanId.toLowerCase());
 
       if (phoneMatches || idMatches || licenseMatches) {
         matchedPartner = p;
@@ -526,16 +506,14 @@ class StoreCubit extends Cubit<StoreState> {
       if (statusLower.contains('pending')) {
         emit(state.copyWith(
           isB2BAuthenticated: false,
-          b2bError:
-              'Your B2B dealership application for "${matchedPartner.businessName}" is under review by Ruposhi B2B Accounts. Trade license verification takes up to 2-4 hours. Helpline: +880 1700-000000',
+          b2bError: 'Your B2B dealership application for "${matchedPartner.businessName}" is under review by Ruposhi B2B Accounts. Trade license verification takes up to 2-4 hours. Helpline: +880 1700-000000',
         ));
         return;
       }
       if (statusLower.contains('suspended')) {
         emit(state.copyWith(
           isB2BAuthenticated: false,
-          b2bError:
-              'Wholesale dealer access for "${matchedPartner.businessName}" is currently suspended. Please contact trade support at trade@ruposhi.com.',
+          b2bError: 'Wholesale dealer access for "${matchedPartner.businessName}" is currently suspended. Please contact trade support at trade@ruposhi.com.',
         ));
         return;
       }
@@ -549,8 +527,7 @@ class StoreCubit extends Cubit<StoreState> {
     } else {
       emit(state.copyWith(
         isB2BAuthenticated: false,
-        b2bError:
-            'No registered wholesale dealer found for "$cleanId". Please verify your mobile phone or submit an application in the Apply Dealership tab.',
+        b2bError: 'No registered wholesale dealer found for "$cleanId". Please verify your mobile phone or submit an application in the Apply Dealership tab.',
       ));
     }
   }
@@ -581,8 +558,7 @@ class StoreCubit extends Cubit<StoreState> {
 
     // Check state orders first
     for (final o in state.orders) {
-      if (o.orderId.toLowerCase() == id.toLowerCase() ||
-          (o.trackingCode != null && o.trackingCode!.toLowerCase() == id.toLowerCase())) {
+      if (o.orderId.toLowerCase() == id.toLowerCase() || (o.trackingCode != null && o.trackingCode!.toLowerCase() == id.toLowerCase())) {
         final courierInfo = (o.courier != null && o.courier!.isNotEmpty) ? ' via ${o.courier}' : '';
         final trackCode = (o.trackingCode != null && o.trackingCode!.isNotEmpty) ? ' (Tracking #${o.trackingCode})' : '';
         emit(state.copyWith(
@@ -618,43 +594,8 @@ class StoreCubit extends Cubit<StoreState> {
   }
 
   // ==========================================
-  // BUSINESS MANAGEMENT / LIVE ADMIN OPERATIONS
+  // INVENTORY, ORDERS & B2B SYNC OPERATIONS
   // ==========================================
-  Future<void> loginAdmin(String username, String password) async {
-    final u = username.trim();
-    final p = password.trim();
-
-    if (u.isEmpty || p.isEmpty) {
-      emit(state.copyWith(
-        isAdminLoggedIn: false,
-        adminLoginError: 'Please enter both username and password.',
-      ));
-      return;
-    }
-
-    final isValid = await SupabaseService.verifyAdminLogin(u, p);
-    if (isValid) {
-      emit(state.copyWith(
-        isAdminLoggedIn: true,
-        adminLoginError: null,
-        currentView: AppView.admin,
-      ));
-    } else {
-      emit(state.copyWith(
-        isAdminLoggedIn: false,
-        adminLoginError: 'Invalid Admin Credentials. Please check your username and password.',
-      ));
-    }
-  }
-
-  void logoutAdmin() {
-    emit(state.copyWith(
-      isAdminLoggedIn: false,
-      adminLoginError: null,
-      currentView: AppView.home,
-    ));
-  }
-
   void addProduct(Product product) {
     final updated = List<Product>.from(state.products)..insert(0, product);
     emit(state.copyWith(products: updated));
@@ -821,15 +762,11 @@ class StoreCubit extends Cubit<StoreState> {
   }) {
     final newPartner = B2BPartner(
       id: 'b2b_${DateTime.now().millisecondsSinceEpoch}',
-      businessName: businessName.trim().isNotEmpty
-          ? businessName.trim()
-          : '${customer.name} Enterprise',
+      businessName: businessName.trim().isNotEmpty ? businessName.trim() : '${customer.name} Enterprise',
       contactPerson: customer.name,
       phone: customer.phone,
       email: '',
-      tradeLicense: tradeLicense.trim().isNotEmpty
-          ? tradeLicense.trim()
-          : 'TRAD/BD/${DateTime.now().millisecondsSinceEpoch % 100000}',
+      tradeLicense: tradeLicense.trim().isNotEmpty ? tradeLicense.trim() : 'TRAD/BD/${DateTime.now().millisecondsSinceEpoch % 100000}',
       district: customer.district,
       tier: tier,
       status: 'Approved',

@@ -2,7 +2,7 @@ import 'dart:typed_data';
 import 'package:intl/intl.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
-import '../admin/admin_models.dart';
+import '../models/store_models.dart';
 import 'file_saver/file_saver.dart';
 
 class InvoiceService {

@@ -1,7 +1,7 @@
 import 'dart:developer' as dev;
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../models/product_model.dart';
-import '../admin/admin_models.dart';
+import '../models/store_models.dart';
 
 class SupabaseService {
   static const String supabaseUrl = 'https://eisxuqlnznaixjgkjndc.supabase.co';
@@ -57,9 +57,7 @@ class SupabaseService {
             batchNo: map['batch'] ?? map['batch_no'] ?? 'RUP-2026',
             expiryDate: map['expiry'] ?? map['expiry_date'] ?? '2028',
             skinType: map['skin_type'] ?? 'All Skin Types',
-            shadesOrSizes: map['shades'] != null
-                ? List<String>.from(map['shades'])
-                : ['Standard Size'],
+            shadesOrSizes: map['shades'] != null ? List<String>.from(map['shades']) : ['Standard Size'],
             description: map['short_desc'] ?? map['description'] ?? '',
             descriptionBn: map['description_bn'] ?? '',
             ingredients: map['ingredients'] ?? '',
@@ -92,10 +90,7 @@ class SupabaseService {
   static Future<List<AdminOrder>> fetchOrders() async {
     if (client == null) return [];
     try {
-      final response = await client!
-          .from('orders')
-          .select()
-          .order('created_at', ascending: false);
+      final response = await client!.from('orders').select().order('created_at', ascending: false);
       if (response.isNotEmpty) {
         return (response as List<dynamic>).map((row) {
           final map = row as Map<String, dynamic>;
@@ -131,10 +126,7 @@ class SupabaseService {
   static Future<List<CustomerRecord>> fetchCustomers() async {
     if (client == null) return [];
     try {
-      final response = await client!
-          .from('customers')
-          .select()
-          .order('last_order_date', ascending: false);
+      final response = await client!.from('customers').select().order('last_order_date', ascending: false);
       if (response.isNotEmpty) {
         return (response as List<dynamic>).map((row) {
           final map = row as Map<String, dynamic>;
@@ -151,10 +143,7 @@ class SupabaseService {
   static Future<List<B2BPartner>> fetchB2BPartners() async {
     if (client == null) return [];
     try {
-      final response = await client!
-          .from('b2b_partners')
-          .select()
-          .order('created_at', ascending: false);
+      final response = await client!.from('b2b_partners').select().order('created_at', ascending: false);
       if (response.isNotEmpty) {
         return (response as List<dynamic>).map((row) {
           final map = row as Map<String, dynamic>;
@@ -212,10 +201,7 @@ class SupabaseService {
   static Future<List<WarehouseBatch>> fetchWarehouseBatches() async {
     if (client == null) return [];
     try {
-      final response = await client!
-          .from('warehouse_batches')
-          .select()
-          .order('created_at', ascending: false);
+      final response = await client!.from('warehouse_batches').select().order('created_at', ascending: false);
       if (response.isNotEmpty) {
         return (response as List<dynamic>).map((row) {
           final map = row as Map<String, dynamic>;
@@ -244,10 +230,7 @@ class SupabaseService {
   static Future<bool> updateB2BPartner(B2BPartner partner) async {
     if (client == null) return false;
     try {
-      await client!
-          .from('b2b_partners')
-          .update(partner.toMap())
-          .eq('id', partner.id);
+      await client!.from('b2b_partners').update(partner.toMap()).eq('id', partner.id);
       return true;
     } catch (e) {
       dev.log('Supabase updateB2BPartner notice: $e');
@@ -419,11 +402,7 @@ class SupabaseService {
     // Check live admin table in Supabase
     if (client != null) {
       try {
-        final res = await client!
-            .from('admin_users')
-            .select()
-            .eq('username', u)
-            .limit(1);
+        final res = await client!.from('admin_users').select().eq('username', u).limit(1);
         if (res.isNotEmpty) {
           final row = res.first;
           final pass = row['password_hash'] ?? row['password'];
@@ -435,8 +414,6 @@ class SupabaseService {
     }
 
     // Standard authorized credentials
-    return (u == 'admin' && p == 'admin123') ||
-        (u == 'ruposhi' && p == 'admin2026') ||
-        (u == 'executive' && p == 'ruposhi2026');
+    return (u == 'admin' && p == 'admin123') || (u == 'ruposhi' && p == 'admin2026') || (u == 'executive' && p == 'ruposhi2026');
   }
 }

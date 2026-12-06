@@ -5,7 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ruposhi_international/cubits/store_cubit.dart';
 import 'package:ruposhi_international/models/product_model.dart';
-import 'package:ruposhi_international/admin/admin_models.dart';
+import 'package:ruposhi_international/models/store_models.dart';
 import 'package:ruposhi_international/services/invoice_service.dart';
 import 'package:ruposhi_international/main.dart';
 
@@ -459,124 +459,7 @@ void main() {
       expect(find.text('B2B Wholesale Dealer Gate'), findsOneWidget);
     });
 
-    testWidgets('Admin Management Console authentication and section switching works cleanly', (WidgetTester tester) async {
-      tester.view.physicalSize = const Size(1400, 900);
-      tester.view.devicePixelRatio = 1.0;
-      addTearDown(tester.view.resetPhysicalSize);
-      addTearDown(tester.view.resetDevicePixelRatio);
-
-      await tester.pumpWidget(const RuposhiCustomerApp());
-      await tester.pump();
-
-      final cubit = tester.element(find.byType(Scaffold).first).read<StoreCubit>();
-
-      // Navigate to Admin Gate
-      cubit.navigateTo(AppView.admin);
-      await tester.pumpAndSettle();
-
-      expect(find.text('Executive Business Management Console'), findsOneWidget);
-      expect(find.text('Enter Executive Console'), findsOneWidget);
-
-      // Perform Admin Login
-      await cubit.loginAdmin('admin', 'admin123');
-      await tester.pumpAndSettle();
-
-      // Check Admin Console is active
-      expect(find.text('RUPOSHI ADMIN'), findsOneWidget);
-      expect(find.text('Welcome to Ruposhi International Executive Suite'), findsOneWidget);
-      expect(find.text('Executive Overview'), findsWidgets);
-      expect(find.text('Products & Inventory'), findsWidgets);
-
-      // Test section switching
-      final productsTile = find.text('Products & Inventory').first;
-      await tester.tap(productsTile);
-      await tester.pumpAndSettle();
-
-      expect(find.text('Cosmetics Catalog & Warehouse Inventory'), findsOneWidget);
-      expect(find.text('+ Add New SKU'), findsOneWidget);
-
-      // Switch to Orders section
-      final ordersTile = find.text('Orders & Shipping').first;
-      await tester.tap(ordersTile);
-      await tester.pumpAndSettle();
-
-      expect(find.text('Customer Orders & Express Fulfillment'), findsOneWidget);
-
-      // Logout Admin
-      cubit.logoutAdmin();
-      await tester.pumpAndSettle();
-
-      expect(find.text('INTERNATIONAL'), findsWidgets);
-    });
-
-    testWidgets('Customer placed order is accurately visible in Admin Panel with complete customer details and in Customer Directory', (WidgetTester tester) async {
-      tester.view.physicalSize = const Size(1400, 900);
-      tester.view.devicePixelRatio = 1.0;
-      addTearDown(tester.view.resetPhysicalSize);
-      addTearDown(tester.view.resetDevicePixelRatio);
-
-      await tester.pumpWidget(const RuposhiCustomerApp());
-      await tester.pump();
-
-      final cubit = tester.element(find.byType(Scaffold).first).read<StoreCubit>();
-
-      // Simulate a customer placing an order on the storefront
-      cubit.recordCustomerOrder(
-        AdminOrder(
-          orderId: 'RUP-2026-9999',
-          customerName: 'Samira Akhtar',
-          customerPhone: '+8801799887766',
-          customerAddress: 'House 42, Road 11, Banani',
-          city: 'Dhaka',
-          paymentMethod: 'Cash on Delivery',
-          subtotal: 4500.0,
-          deliveryFee: 70.0,
-          grandTotal: 4570.0,
-          items: const [
-            {
-              'id': 'p1',
-              'name': 'Anua Heartleaf 77% Soothing Toner',
-              'price': 2150.0,
-              'quantity': 2,
-            }
-          ],
-          status: 'Pending',
-          createdAt: DateTime.now(),
-        ),
-      );
-
-      // Admin logs in
-      cubit.navigateTo(AppView.admin);
-      await tester.pumpAndSettle();
-      await cubit.loginAdmin('admin', 'admin123');
-      await tester.pumpAndSettle();
-
-      // Go to Orders & Shipping section
-      final ordersTile = find.text('Orders & Shipping').first;
-      await tester.tap(ordersTile);
-      await tester.pumpAndSettle();
-
-      // Verify the new customer's details appear clearly on their order card
-      expect(find.text('RUP-2026-9999'), findsOneWidget);
-      expect(find.text('Samira Akhtar'), findsWidgets);
-      expect(find.text('+8801799887766'), findsWidgets);
-      expect(find.text('House 42, Road 11, Banani, Dhaka'), findsOneWidget);
-      expect(find.text('Verified Order'), findsWidgets);
-      expect(find.text('Customer Profile'), findsWidgets);
-      expect(find.text('Copy Address'), findsWidgets);
-
-      // Switch to Customer Directory & CRM section
-      final customersTile = find.text('Customer Directory').first;
-      await tester.tap(customersTile);
-      await tester.pumpAndSettle();
-
-      // Verify Customer Directory has updated with the customer
-      expect(find.text('Customer Directory & Real-Time CRM'), findsOneWidget);
-      expect(find.text('Samira Akhtar'), findsWidgets);
-      expect(find.text('+8801799887766'), findsWidgets);
-    });
-
-    testWidgets('B2B Wholesale Portal renders Dealer Login and Application tabs, and Admin CRM shows Dealer badges and Make Dealer action', (WidgetTester tester) async {
+    testWidgets('B2B Wholesale Portal renders Dealer Login and Application tabs and authenticates approved dealers', (WidgetTester tester) async {
       tester.view.physicalSize = const Size(1200, 900);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.resetPhysicalSize);
@@ -612,26 +495,6 @@ void main() {
       // Verify authenticated dealer view
       expect(find.text('OFFICIAL WHOLESALE DEALER ACTIVE'), findsWidgets);
       expect(find.text('Lock Portal'), findsOneWidget);
-
-      // Now navigate to Admin Console
-      cubit.navigateTo(AppView.admin);
-      await tester.pumpAndSettle();
-      await cubit.loginAdmin('admin', 'admin123');
-      await tester.pumpAndSettle();
-
-      // Switch to Customer Directory
-      await tester.tap(find.text('Customer Directory').first);
-      await tester.pumpAndSettle();
-
-      // Verify CRM shows Dealers / Wholesalers metric
-      expect(find.text('Dealers / Wholesalers'), findsOneWidget);
-
-      // Switch to B2B Wholesale & Dealer Network in admin
-      await tester.tap(find.text('B2B Wholesale Dealers').first);
-      await tester.pumpAndSettle();
-
-      expect(find.text('B2B Wholesale & Dealer Network'), findsOneWidget);
-      expect(find.text('+ Onboard Partner'), findsOneWidget);
     });
 
     test('InvoiceService generates valid PDF invoice binary and triggers download', () async {

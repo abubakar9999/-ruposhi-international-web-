@@ -4,7 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../core/app_theme.dart';
 import '../cubits/store_cubit.dart';
-import '../admin/admin_models.dart';
+import '../models/store_models.dart';
 import '../services/supabase_service.dart';
 import '../services/invoice_service.dart';
 
@@ -816,9 +816,7 @@ class _CheckoutViewState extends State<CheckoutView> {
             ),
             const SizedBox(height: 8),
             Text(
-              widget.state.isBangla
-                  ? 'চেকআউট সম্পন্ন করার জন্য অনুগ্রহ করে ক্যাটালগ থেকে পণ্য নির্বাচন করুন।'
-                  : 'Please select luxury skincare or cosmetics to proceed with checkout.',
+              widget.state.isBangla ? 'চেকআউট সম্পন্ন করার জন্য অনুগ্রহ করে ক্যাটালগ থেকে পণ্য নির্বাচন করুন।' : 'Please select luxury skincare or cosmetics to proceed with checkout.',
               style: const TextStyle(color: Colors.black54),
               textAlign: TextAlign.center,
             ),

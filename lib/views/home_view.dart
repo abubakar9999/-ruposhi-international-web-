@@ -679,43 +679,49 @@ class _HomeViewState extends State<HomeView> {
                     // Flash Deals Header
                     Row(
                       mainAxisAlignment: MainAxisAlignment.center,
+                      mainAxisSize: MainAxisSize.min,
                       children: [
-                        const Icon(Icons.local_fire_department, color: AppTheme.gold400, size: 28),
-                        const SizedBox(width: 10),
-                        Text(
-                          widget.state.isBangla ? 'ফ্ল্যাশ ডিল • সীমিত সময়' : 'Flash Deals • Limited Time Offers',
-                          style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                                fontWeight: FontWeight.bold,
-                                color: Colors.white,
-                              ),
-                          textAlign: TextAlign.center,
+                        const Icon(Icons.local_fire_department, color: AppTheme.gold400, size: 26),
+                        const SizedBox(width: 8),
+                        Flexible(
+                          child: Text(
+                            widget.state.isBangla ? 'ফ্ল্যাশ ডিল • সীমিত সময়' : 'Flash Deals • Limited Time Offers',
+                            style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+                                  fontWeight: FontWeight.bold,
+                                  color: Colors.white,
+                                  fontSize: isMobile ? 20 : null,
+                                ),
+                            textAlign: TextAlign.center,
+                          ),
                         ),
                       ],
                     ),
                     const SizedBox(height: 12),
                     // Countdown Timer Banner
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+                      padding: EdgeInsets.symmetric(horizontal: isMobile ? 14 : 20, vertical: 10),
                       decoration: BoxDecoration(
                         color: const Color(0xFFDC2626),
                         borderRadius: BorderRadius.circular(30),
                       ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
+                      child: Wrap(
+                        alignment: WrapAlignment.center,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        spacing: 6,
+                        runSpacing: 4,
                         children: [
                           const Icon(Icons.timer, color: Colors.white, size: 18),
-                          const SizedBox(width: 8),
                           Text(
                             widget.state.isBangla ? 'শেষ হতে বাকি: ' : 'Ends in: ',
                             style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600, fontSize: 13),
                           ),
                           Text(
                             _formatCountdown(_flashTimeLeft),
-                            style: const TextStyle(
+                            style: TextStyle(
                               color: Colors.white,
                               fontWeight: FontWeight.bold,
-                              fontSize: 18,
-                              letterSpacing: 2,
+                              fontSize: isMobile ? 15 : 18,
+                              letterSpacing: isMobile ? 1.2 : 2,
                               fontFamily: 'monospace',
                             ),
                           ),

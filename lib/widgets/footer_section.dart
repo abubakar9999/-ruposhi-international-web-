@@ -101,7 +101,6 @@ class FooterSection extends StatelessWidget {
                         _footerLink(state.isBangla ? 'অর্ডার ট্র্যাকিং ও যোগাযোগ' : 'Contact & Live Tracking', () => cubit.navigateTo(AppView.contact)),
                         _footerLink(state.isBangla ? 'বিটুবি ডিলার পোর্টাল' : 'B2B Wholesale Portal', () => cubit.navigateTo(AppView.b2bPortal)),
                         _footerLink(state.isBangla ? 'শপিং ব্যাগ ও চেকআউট' : 'Shopping Bag & Checkout', () => cubit.navigateTo(AppView.checkout)),
-                        _footerLink(state.isBangla ? 'অ্যাডমিন কনসোল' : 'Executive Admin Console', () => cubit.navigateTo(AppView.admin)),
                       ],
                     ),
                   ),
